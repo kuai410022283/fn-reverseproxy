@@ -12,8 +12,7 @@
         :root {
             --primary: #4f46e5;
             --primary-hover: #4338ca;
-            --primary-light: #eeef2f;
-            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --primary-soft: #eef2ff;
             --bg-main: #f8fafc;
             --card-bg: #ffffff;
             --border-color: #e2e8f0;
@@ -44,13 +43,11 @@
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background: #f1f5f9;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
             color: var(--text-main);
             min-height: 100vh;
-            padding: 24px 16px;
+            padding: 20px 16px 32px;
             line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
 
         .container {
@@ -62,10 +59,10 @@
         .app-header {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
-            padding: 20px 28px;
+            padding: 18px 24px;
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
-            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -80,15 +77,14 @@
         }
 
         .brand-logo {
-            width: 46px;
-            height: 46px;
-            background: var(--primary-gradient);
-            border-radius: 12px;
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+            color: #fff;
         }
 
         .brand-title-wrap {
@@ -98,10 +94,10 @@
         }
 
         .brand-title {
-            font-size: 22px;
-            font-weight: 700;
+            font-size: 19px;
+            font-weight: 600;
             color: var(--text-main);
-            letter-spacing: -0.02em;
+            letter-spacing: -0.01em;
         }
 
         .version-badge {
@@ -114,7 +110,7 @@
         }
 
         .brand-sub {
-            font-size: 13px;
+            font-size: 12.5px;
             color: var(--text-muted);
             margin-top: 2px;
         }
@@ -125,66 +121,44 @@
             gap: 8px;
             background: #f8fafc;
             border: 1px solid var(--border-color);
-            padding: 6px 14px;
-            border-radius: 30px;
-            font-size: 13px;
+            padding: 5px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
             font-weight: 500;
             color: var(--text-muted);
         }
 
         .pulse-dot {
-            width: 8px;
-            height: 8px;
+            width: 6px;
+            height: 6px;
+            flex: 0 0 auto;
             background-color: #10b981;
             border-radius: 50%;
-            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-            animation: pulseGreen 2s infinite;
-        }
-
-        @keyframes pulseGreen {
-            0% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-            }
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
-            }
-            100% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-            }
         }
 
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
         .stat-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            padding: 18px 22px;
-            box-shadow: var(--shadow-sm);
+            padding: 14px 18px;
             display: flex;
             align-items: center;
-            gap: 16px;
-            transition: all 0.2s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
+            gap: 14px;
+            min-width: 0;
         }
 
         .stat-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -202,14 +176,15 @@
         }
 
         .stat-value {
-            font-size: 24px;
-            font-weight: 700;
+            font-size: 22px;
+            font-weight: 600;
             color: var(--text-main);
             line-height: 1.2;
+            font-variant-numeric: tabular-nums;
         }
 
         .stat-label {
-            font-size: 13px;
+            font-size: 12.5px;
             color: var(--text-muted);
             margin-top: 2px;
             font-weight: 500;
@@ -220,54 +195,61 @@
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             overflow: hidden;
         }
 
         .card-header {
-            padding: 20px 28px;
+            padding: 14px 20px;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 12px;
             background: #ffffff;
         }
 
         .card-header h2 {
             color: var(--text-main);
-            font-size: 18px;
-            font-weight: 700;
+            font-size: 15px;
+            font-weight: 600;
             display: flex;
             align-items: center;
             gap: 8px;
+            flex: 0 0 auto;
         }
 
         .controls-group {
             display: flex;
-            gap: 12px;
+            gap: 8px;
             align-items: center;
             flex-wrap: wrap;
+            min-width: 0;
+            flex: 1 1 auto;
+            justify-content: flex-end;
         }
 
         .search-box {
             position: relative;
             display: flex;
             align-items: center;
+            flex: 1 1 200px;
+            max-width: 360px;
+            min-width: 0;
         }
 
         .search-box input {
-            padding: 9px 14px 9px 36px;
+            width: 100%;
+            min-width: 0;
+            padding: 8px 12px 8px 34px;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
-            font-size: 13.5px;
-            min-width: 260px;
+            font-size: 13px;
             outline: none;
             background: #f8fafc;
             color: var(--text-main);
-            transition: all 0.2s ease;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .search-box input:focus {
@@ -285,13 +267,13 @@
 
         /* Buttons */
         .btn {
-            padding: 9px 18px;
+            padding: 8px 14px;
             border: none;
             border-radius: var(--radius-md);
-            font-size: 13.5px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -300,22 +282,22 @@
             text-decoration: none;
         }
 
-        .btn:hover {
-            transform: translateY(-1px);
+        .btn:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
         }
 
         .btn:active {
-            transform: translateY(0);
+            transform: translateY(0.5px);
         }
 
         .btn-primary {
-            background: var(--primary-gradient);
-            color: white;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            background: var(--primary);
+            color: #fff;
         }
 
         .btn-primary:hover {
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+            background: var(--primary-hover);
         }
 
         .btn-secondary {
@@ -338,13 +320,11 @@
 
         .btn-success {
             background: #10b981;
-            color: white;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            color: #fff;
         }
 
         .btn-success:hover {
             background: #059669;
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
         }
 
         .btn-danger {
@@ -364,8 +344,11 @@
 
         /* Table */
         #proxyList {
-            overflow-x: auto;
             width: 100%;
+        }
+
+        #proxyList .table {
+            table-layout: fixed;
         }
 
         .table {
@@ -378,18 +361,18 @@
             background: #f8fafc;
             color: var(--text-muted);
             font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 14px 20px;
+            font-weight: 500;
+            padding: 10px 16px;
             border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
         }
 
         .table td {
-            padding: 16px 20px;
+            padding: 14px 16px;
             border-bottom: 1px solid var(--border-color);
-            vertical-align: middle;
-            font-size: 14px;
+            vertical-align: top;
+            font-size: 13px;
+            min-width: 0;
         }
 
         .table tbody tr {
@@ -406,19 +389,25 @@
 
         /* Rule Details Pills */
         .rule-title {
-            font-weight: 600;
+            font-weight: 500;
             color: var(--text-main);
-            font-size: 14.5px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .proto-pill {
             display: inline-block;
-            padding: 3px 8px;
+            padding: 2px 6px;
             border-radius: 4px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.03em;
+            font-size: 10.5px;
+            font-weight: 600;
             margin-right: 6px;
+            vertical-align: 1px;
         }
 
         .proto-http { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
@@ -429,51 +418,86 @@
 
         .listen-addr {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-weight: 600;
+            font-weight: 500;
             color: #334155;
+            font-size: 12.5px;
+            white-space: nowrap;
         }
 
         .domains-wrap {
             display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 6px;
+            flex-wrap: nowrap;
+            gap: 4px;
+            margin-top: 5px;
+            min-width: 0;
+            overflow: hidden;
         }
 
         .domain-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+            display: inline-block;
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 100%;
             background: #f1f5f9;
             color: #475569;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 2px 8px;
+            border-radius: 6px;
+            padding: 1px 7px;
             font-size: 11.5px;
-            font-weight: 500;
+            font-weight: 400;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .domain-more {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+            color: #4338ca;
+            font-variant-numeric: tabular-nums;
         }
 
         .target-addr {
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 13px;
+            font-size: 12.5px;
             color: #334155;
             display: flex;
             align-items: center;
             gap: 6px;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .target-arrow {
             color: #94a3b8;
-            font-size: 12px;
+            flex: 0 0 auto;
+        }
+
+        .target-text {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .source-line {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            min-width: 0;
+            flex-wrap: wrap;
         }
 
         .target-proto {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 600;
             color: #64748b;
             background: #f1f5f9;
             padding: 1px 5px;
-            border-radius: 3px;
+            border-radius: 4px;
+            flex: 0 0 auto;
         }
 
         /* Status Badges */
@@ -481,10 +505,11 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 12.5px;
-            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
         }
 
         .status-active {
@@ -508,11 +533,12 @@
         .actions {
             display: flex;
             gap: 8px;
+            flex-wrap: nowrap;
         }
 
         /* Pagination Bar */
         .pagination-bar {
-            padding: 14px 28px;
+            padding: 12px 20px;
             border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
@@ -572,7 +598,7 @@
             width: 100%;
             height: 100%;
             background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(4px);
             z-index: 1000;
             justify-content: center;
             align-items: center;
@@ -585,7 +611,7 @@
 
         .modal-content {
             background: var(--card-bg);
-            border-radius: var(--radius-lg);
+            border-radius: 14px;
             width: 100%;
             max-width: 860px;
             max-height: 90vh;
@@ -609,7 +635,7 @@
         }
 
         .modal-header {
-            padding: 20px 28px;
+            padding: 16px 20px;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
@@ -619,8 +645,8 @@
 
         .modal-header h3 {
             color: var(--text-main);
-            font-size: 18px;
-            font-weight: 700;
+            font-size: 15px;
+            font-weight: 600;
         }
 
         .close {
@@ -635,7 +661,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .close:hover {
@@ -644,13 +670,13 @@
         }
 
         .modal-body {
-            padding: 24px 28px;
+            padding: 16px 20px;
             overflow-y: auto;
             flex: 1;
         }
 
         .modal-footer {
-            padding: 16px 28px;
+            padding: 14px 20px;
             border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: flex-end;
@@ -660,7 +686,7 @@
 
         /* Form Controls */
         .form-group {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .form-group label {
@@ -677,10 +703,10 @@
             padding: 9px 12px;
             border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
-            font-size: 14px;
+            font-size: 13px;
             color: var(--text-main);
             background: #ffffff;
-            transition: all 0.2s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .form-group input:focus,
@@ -757,7 +783,7 @@
             padding: 10px 16px;
             cursor: pointer;
             border-bottom: 2px solid transparent;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease, color 0.15s ease;
             font-size: 14px;
             font-weight: 500;
             color: var(--text-muted);
@@ -781,14 +807,75 @@
             display: block;
         }
 
+        /* 证书列表 */
+        #certList {
+            overflow-x: auto;
+        }
+
+        #certList .table {
+            min-width: 620px;
+        }
+
+        #certList .table th,
+        #certList .table td {
+            padding: 10px 12px;
+        }
+
+        .cert-intro {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .cert-path {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .cert-hint {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            padding: 10px 12px;
+            border: 1px solid var(--danger-border);
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .cert-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cert-toolbar .meta {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
         .tips-card {
             background: #ffffff;
             border: 1px solid var(--border-color);
             border-left: 4px solid var(--primary);
-            padding: 20px 24px;
+            padding: 16px 20px;
             border-radius: var(--radius-lg);
-            margin-bottom: 20px;
-            font-size: 13px;
+            margin-bottom: 16px;
+            font-size: 12.5px;
             line-height: 1.7;
             color: var(--text-muted);
             box-shadow: var(--shadow-sm);
@@ -796,7 +883,8 @@
 
         .tips-card strong {
             color: var(--text-main);
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 600;
         }
 
         .tips-card ul {
@@ -845,16 +933,82 @@
             margin-bottom: 6px;
         }
 
-        /* Responsive Mobile Styles */
-        @media (max-width: 768px) {
+        /* 中等宽度：统计卡两列，避免四列过窄 */
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .card-header {
+                align-items: flex-start;
+            }
+        }
+
+        /* 窄窗口：规则表改为纵向卡片行，避免列被压扁 */
+        @media (max-width: 920px) {
+            #proxyList .table,
+            #proxyList .table tbody,
+            #proxyList .table tr,
+            #proxyList .table td {
+                display: block;
+                width: 100%;
+            }
+
+            #proxyList .table colgroup,
+            #proxyList .table thead {
+                display: none;
+            }
+
+            #proxyList .table tbody {
+                display: block;
+                padding: 4px 12px 8px;
+            }
+
+            #proxyList .table tbody tr {
+                border: 1px solid var(--border-color);
+                border-radius: 10px;
+                margin: 8px 0;
+                padding: 4px 0;
+            }
+
+            #proxyList .table td {
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 6px 14px;
+                border: none;
+                font-size: 13px;
+            }
+
+            #proxyList .table td::before {
+                content: attr(data-label);
+                flex: 0 0 68px;
+                color: var(--text-muted);
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            #proxyList .table td > * {
+                min-width: 0;
+            }
+
+            #proxyList .table td[data-label="操作"] .actions {
+                flex: 1;
+                justify-content: flex-end;
+            }
+
+            #proxyList .table td[data-label="操作"] .actions .btn {
+                width: auto;
+            }
+        }
+
+        @media (max-width: 720px) {
             body {
-                padding: 10px 8px;
+                padding: 12px 10px 24px;
             }
 
             .app-header {
-                padding: 16px;
-                flex-direction: column;
-                align-items: flex-start;
+                padding: 14px 16px;
                 gap: 12px;
             }
 
@@ -863,75 +1017,27 @@
                 justify-content: center;
             }
 
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 10px;
-            }
-
-            .stat-card {
-                padding: 14px;
-                gap: 10px;
-            }
-
-            .stat-icon {
-                width: 38px;
-                height: 38px;
-                border-radius: 10px;
-            }
-
-            .stat-value {
-                font-size: 20px;
-            }
-
-            .stat-label {
-                font-size: 12px;
-            }
-
             .card-header {
-                padding: 16px;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 12px;
+                padding: 14px 16px;
             }
 
             .controls-group {
-                flex-direction: column;
-                align-items: stretch;
                 width: 100%;
+            }
+
+            .search-box {
+                flex: 1 1 100%;
             }
 
             .controls-group .btn {
-                width: 100%;
-            }
-
-            .search-box input {
-                width: 100%;
-                min-width: 100%;
-            }
-
-            .table th,
-            .table td {
-                padding: 12px 14px;
-                white-space: nowrap;
-            }
-
-            .table .actions {
-                display: flex;
-                gap: 6px;
-                justify-content: flex-end;
-            }
-
-            .table .btn {
-                width: auto !important;
-                padding: 5px 10px;
-                font-size: 12px;
+                flex: 0 0 auto;
             }
 
             .pagination-bar {
-                padding: 14px 16px;
+                padding: 12px 16px;
                 flex-direction: column;
                 align-items: stretch;
-                gap: 12px;
+                gap: 10px;
             }
 
             .pagination-controls {
@@ -950,18 +1056,18 @@
             }
 
             .modal {
-                padding: 10px;
+                padding: 8px;
             }
 
             .modal-content {
-                max-height: 95vh;
+                max-height: 94vh;
                 border-radius: var(--radius-md);
             }
 
             .modal-header,
             .modal-body,
             .modal-footer {
-                padding: 16px;
+                padding: 14px 16px;
             }
 
             .modal-footer {
@@ -972,6 +1078,10 @@
             .modal-footer .btn {
                 width: 100%;
             }
+
+            .tips-card {
+                padding: 14px 16px;
+            }
         }
 
         @media (max-width: 480px) {
@@ -979,6 +1089,7 @@
                 grid-template-columns: 1fr;
             }
         }
+
     </style>
 </head>
 
@@ -996,14 +1107,14 @@
                     <div>
                         <div class="brand-title-wrap">
                             <h1 class="brand-title">反向代理服务器</h1>
-                            <span class="version-badge">v1.0.11</span>
+                            <span class="version-badge">v1.0.14</span>
                         </div>
                         <p class="brand-sub">飞牛 OS 反向代理与 HTTP/HTTPS/TCP/UDP 路由转发引擎</p>
                     </div>
                 </div>
-                <div class="header-status-pill">
-                    <span class="pulse-dot"></span>
-                    系统代理服务正常运行
+                <div class="header-status-pill" id="serviceStatus">
+                    <span class="pulse-dot" id="serviceDot"></span>
+                    <span id="serviceStatusText">系统代理服务正常运行</span>
                 </div>
             </div>
 
@@ -1118,7 +1229,7 @@
 
             <!-- Tips Card -->
             <div class="tips-card">
-                <strong>💡 使用说明与最佳实践</strong>
+                <strong>使用说明与最佳实践</strong>
                 <ul>
                     <li><strong>SNI 多域名复用：</strong>HTTP/HTTPS 协议支持在同一个端口（如 80 或 443）上绑定多条不同域名的规则，系统将自动基于 SNI 与 Host 头部路由分发。</li>
                     <li><strong>系统证书匹配：</strong>如需启用 HTTPS，请先在飞牛 OS「系统设置 → 证书管理」中添加 SSL 证书，系统将按精确域名 > 泛域名 > 通配回退自动寻找最佳证书。</li>
@@ -1202,13 +1313,13 @@
                         </div>
                         <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                             <button type="button" class="btn btn-sm btn-secondary" onclick="testTargetConnection()">
-                                ⚡ 测试目标连通性
+                                测试目标连通性
                             </button>
                             <span id="testTargetResult" style="font-size: 13px; font-weight: 500;"></span>
                         </div>
                         <div id="unixWarning" class="tips-card"
                             style="display: none; border-left-color: #ef4444; background: #fef2f2; margin-top: 10px; margin-bottom: 0;">
-                            <strong>⚠️ 权限警告 (Unix Socket)</strong><br>
+                            <strong>权限警告（Unix Socket）</strong><br>
                             请确保应用进程对目标 Socket 文件具备读写权限，否则会导致 502 Bad Gateway。
                         </div>
                     </div>
@@ -1306,15 +1417,19 @@
     <div id="certModal" class="modal">
         <div class="modal-content" style="max-width: 820px;">
             <div class="modal-header">
-                <h3>📜 飞牛 OS 系统 SSL/TLS 证书列表</h3>
+                <h3>系统证书</h3>
                 <button class="close" onclick="closeCertModal()" title="关闭">&times;</button>
             </div>
             <div class="modal-body">
-                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px;">反向代理已与飞牛 OS「系统设置 → 证书管理」全自动联调。HTTPS 规则会按精确匹配 > 泛域名 > 通配自动分配对应证书：</p>
+                <p class="cert-intro">证书来自飞牛 OS「系统设置 → 证书管理」。HTTPS 规则按精确域名优先，其次泛域名，最后通配回退。</p>
+                <div class="cert-toolbar">
+                    <span class="meta" id="certSummary"></span>
+                    <button class="btn btn-sm btn-secondary" id="certReloadBtn" onclick="reloadCerts()">重新读取</button>
+                </div>
                 <div id="certList"></div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeCertModal()">关闭窗口</button>
+                <button class="btn btn-secondary" onclick="closeCertModal()">关闭</button>
             </div>
         </div>
     </div>
@@ -1323,6 +1438,12 @@
         let editingId = null;
         let currentPage = 1;
         let pageSize = 20;
+
+        function esc(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
 
         const API_BASE = (function () {
             try {
@@ -1448,7 +1569,22 @@
             filterProxies();
         }
 
+        function updateServiceStatus(listenErrors) {
+            const dot = document.getElementById('serviceDot');
+            const text = document.getElementById('serviceStatusText');
+            if (!dot || !text) return;
+            const failed = Object.keys(listenErrors || {}).length;
+            if (failed > 0) {
+                dot.style.background = '#dc2626';
+                text.textContent = failed + ' 个端口监听失败';
+            } else {
+                dot.style.background = '#10b981';
+                text.textContent = '系统代理服务正常运行';
+            }
+        }
+
         function updateStats(proxies, listenErrors) {
+            updateServiceStatus(listenErrors);
             const total = proxies.length;
             let active = 0;
             let domainsCount = 0;
@@ -1521,47 +1657,61 @@
                 return '<span class="proto-pill proto-http">HTTP</span>';
             }
 
+            const arrowSvg = '<svg class="target-arrow" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
             el.innerHTML = `
                 <table class="table">
+                    <colgroup>
+                        <col style="width: 24%">
+                        <col style="width: 30%">
+                        <col style="width: 24%">
+                        <col style="width: 11%">
+                        <col style="width: 11%">
+                    </colgroup>
                     <thead>
                         <tr>
                             <th>规则名称</th>
-                            <th>入口 (Source)</th>
-                            <th>目标 (Destination)</th>
-                            <th>运行状态</th>
+                            <th>入口</th>
+                            <th>目标</th>
+                            <th>状态</th>
                             <th style="text-align: right;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
-                        ${proxies.map(p => `
+                        ${proxies.map(p => {
+                            const targetText = p.targetProtocol === 'unix'
+                                ? (p.targetHost || '')
+                                : (p.targetHost || '127.0.0.1') + ':' + (p.targetPort || 8080);
+                            return `
                             <tr>
-                                <td>
-                                    <div class="rule-title">${p.name || '-'}</div>
+                                <td data-label="名称">
+                                    <div class="rule-title" title="${esc(p.name || '')}">${esc(p.name || '-')}</div>
                                 </td>
-                                <td>
-                                    <div>${getProtoPill(p.sourceProtocol)}<span class="listen-addr">${p.sourceHost || '*'}:${p.sourcePort || 80}</span></div>
+                                <td data-label="入口">
+                                    <div class="source-line">${getProtoPill(p.sourceProtocol)}<span class="listen-addr">${esc((p.sourceHost || '*') + ':' + (p.sourcePort || 80))}</span></div>
                                     ${p.domains && p.domains.length > 0 ? `
-                                        <div class="domains-wrap">
-                                            ${p.domains.map(d => `<span class="domain-chip">🌐 ${d}</span>`).join('')}
+                                        <div class="domains-wrap" title="${esc(p.domains.join('\n'))}">
+                                            ${p.domains.slice(0, 2).map(d => `<span class="domain-chip" title="${esc(d)}">${esc(d)}</span>`).join('')}
+                                            ${p.domains.length > 2 ? `<span class="domain-chip domain-more">+${p.domains.length - 2}</span>` : ''}
                                         </div>
                                     ` : ''}
                                 </td>
-                                <td>
-                                    <div class="target-addr">
-                                        <span class="target-arrow">➔</span>
-                                        <span class="target-proto">${(p.targetProtocol || 'http').toUpperCase()}</span>
-                                        ${p.targetProtocol === 'unix' ? (p.targetHost || '') : (p.targetHost || '127.0.0.1') + ':' + (p.targetPort || 8080)}
+                                <td data-label="目标">
+                                    <div class="target-addr" title="${esc(targetText)}">
+                                        ${arrowSvg}
+                                        <span class="target-proto">${esc((p.targetProtocol || 'http').toUpperCase())}</span>
+                                        <span class="target-text">${esc(targetText)}</span>
                                     </div>
                                 </td>
-                                <td>${getListenStatus(p)}</td>
-                                <td style="text-align: right;">
+                                <td data-label="状态">${getListenStatus(p)}</td>
+                                <td data-label="操作" style="text-align: right;">
                                     <div class="actions" style="justify-content: flex-end;">
-                                        <button class="btn btn-sm btn-secondary" onclick="editProxy('${p.id}')" title="编辑此规则">编辑</button>
-                                        <button class="btn btn-sm btn-danger" onclick="deleteProxy('${p.id}')" title="删除此规则">删除</button>
+                                        <button class="btn btn-sm btn-secondary" onclick="editProxy('${esc(p.id)}')" title="编辑此规则">编辑</button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteProxy('${esc(p.id)}')" title="删除此规则">删除</button>
                                     </div>
                                 </td>
-                            </tr>
-                        `).join('')}
+                            </tr>`;
+                        }).join('')}
                     </tbody>
                 </table>
             `;
@@ -1749,47 +1899,93 @@
         }
 
         async function openCertModal() {
-            const modal = document.getElementById('certModal');
+            document.getElementById('certModal').classList.add('show');
+            await loadCerts();
+        }
+
+        async function loadCerts() {
             const listEl = document.getElementById('certList');
-            listEl.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--text-muted);">⏳ 正在读取飞牛 OS 证书列表...</div>`;
-            modal.classList.add('show');
+            const summaryEl = document.getElementById('certSummary');
+            listEl.innerHTML = '<div class="empty-state" style="padding: 32px 20px;">正在读取系统证书…</div>';
 
             try {
                 const res = await request('api/certs');
                 const certs = await res.json();
                 if (!certs || certs.length === 0) {
+                    summaryEl.textContent = '';
                     listEl.innerHTML = `
-                        <div class="empty-state">
-                            <p>未检测到飞牛 OS SSL 证书配置</p>
-                            <p style="font-size: 12.5px; margin-top: 6px;">请在飞牛 OS「系统设置 → 证书管理」中导入并绑定域名证书</p>
+                        <div class="empty-state" style="padding: 40px 20px;">
+                            <p>未检测到飞牛 OS 证书</p>
+                            <p style="font-size: 12.5px; margin-top: 6px;">请在「系统设置 → 证书管理」中导入并绑定域名证书</p>
                         </div>
                     `;
                     return;
                 }
-                listEl.innerHTML = `
+
+                const okCount = certs.filter(c => c.readable).length;
+                summaryEl.textContent = `共 ${certs.length} 张，可用 ${okCount} 张`;
+
+                const denied = certs.filter(c => c.exists && !c.readable);
+                const hint = denied.length > 0
+                    ? `<div class="cert-hint">
+                           <span>${denied.length} 张证书当前运行用户无权读取私钥，HTTPS 规则会握手失败。请确认应用版本为 1.0.13 及以上（config/privilege 需包含 join-groups: www-data），升级安装后重试。</span>
+                       </div>`
+                    : '';
+
+                listEl.innerHTML = hint + `
                     <table class="table">
+                        <colgroup>
+                            <col style="width: 22%">
+                            <col style="width: 26%">
+                            <col style="width: 38%">
+                            <col style="width: 14%">
+                        </colgroup>
                         <thead>
                             <tr>
                                 <th>主域名</th>
-                                <th>备用名称 (SAN)</th>
-                                <th>证书存储路径</th>
-                                <th>可受信任状态</th>
+                                <th>备用名称</th>
+                                <th>证书路径</th>
+                                <th>状态</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${certs.map(c => `
+                            ${certs.map(c => {
+                                let badge = '<span class="status-badge status-disabled">文件缺失</span>';
+                                if (c.readable) {
+                                    badge = '<span class="status-badge status-active">可用</span>';
+                                } else if (c.exists) {
+                                    badge = `<span class="status-badge status-error" title="${esc(c.error || '')}">无读取权限</span>`;
+                                }
+                                return `
                                 <tr>
-                                    <td><strong style="color: var(--text-main);">${c.domain}</strong></td>
-                                    <td>${(c.san || []).map(s => `<span class="domain-chip">${s}</span>`).join(' ') || '-'}</td>
-                                    <td style="font-family: monospace; font-size: 12px; color: var(--text-muted); word-break: break-all;">${c.certificate}</td>
-                                    <td>${c.exists ? '<span class="status-badge status-active"><span class="pulse-dot"></span> 自动加载就绪</span>' : '<span class="status-badge status-error">文件缺失</span>'}</td>
-                                </tr>
-                            `).join('')}
+                                    <td><strong style="color: var(--text-main); font-weight: 500;">${esc(c.domain)}</strong></td>
+                                    <td>${(c.san || []).map(sv => `<span class="domain-chip" title="${esc(sv)}">${esc(sv)}</span>`).join(' ') || '<span style="color: var(--text-light);">—</span>'}</td>
+                                    <td><div class="cert-path" title="${esc(c.certificate || '')}">${esc(c.certificate || '-')}</div></td>
+                                    <td>${badge}</td>
+                                </tr>`;
+                            }).join('')}
                         </tbody>
                     </table>
                 `;
             } catch (e) {
-                listEl.innerHTML = `<div style="color: #ef4444; padding: 20px; text-align: center;">加载证书失败: ${e.message}</div>`;
+                summaryEl.textContent = '';
+                listEl.innerHTML = `<div class="cert-hint">加载证书失败：${esc(e.message)}</div>`;
+            }
+        }
+
+        async function reloadCerts() {
+            const btn = document.getElementById('certReloadBtn');
+            const original = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '读取中…';
+            try {
+                await request('api/certs/reload', { method: 'POST' });
+            } catch (e) {
+                // 刷新失败时仍尝试读取当前缓存
+            } finally {
+                btn.disabled = false;
+                btn.textContent = original;
+                await loadCerts();
             }
         }
 
@@ -1804,11 +2000,11 @@
             const resultEl = document.getElementById('testTargetResult');
 
             if (!host) {
-                resultEl.innerHTML = `<span style="color: #ef4444;">⚠️ 请先填写目标主机/路径</span>`;
+                resultEl.innerHTML = `<span style="color: #ef4444;">请先填写目标主机/路径</span>`;
                 return;
             }
             if (proto !== 'unix' && !port) {
-                resultEl.innerHTML = `<span style="color: #ef4444;">⚠️ 请先填写目标端口</span>`;
+                resultEl.innerHTML = `<span style="color: #ef4444;">请先填写目标端口</span>`;
                 return;
             }
 
@@ -1826,12 +2022,12 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    resultEl.innerHTML = `<span style="color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 3px 8px; border-radius: 4px;">✅ ${data.message}</span>`;
+                    resultEl.innerHTML = `<span style="color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 3px 8px; border-radius: 4px;">${data.message}</span>`;
                 } else {
-                    resultEl.innerHTML = `<span style="color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 4px;">❌ ${data.message}</span>`;
+                    resultEl.innerHTML = `<span style="color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; padding: 3px 8px; border-radius: 4px;">${data.message}</span>`;
                 }
             } catch (e) {
-                resultEl.innerHTML = `<span style="color: #ef4444;">❌ 测试失败: ${e.message}</span>`;
+                resultEl.innerHTML = `<span style="color: #ef4444;">测试失败：${e.message}</span>`;
             }
         }
 
