@@ -128,6 +128,12 @@ cd D:\UGit\fn_fpk_packages
 
 ## 版本历史
 
+### 更新v1.0.13
+- 1、修复飞牛系统证书权限收紧后（证书为 `root:www-data 0660`）应用读不到私钥、HTTPS 规则 TLS 握手失败的问题：`config/privilege` 增加 `join-groups: ["www-data"]`
+- 2、新增证书可读性自检与可操作提示：`/api/certs/status` 返回 `load_errors` / `permission_denied` / `hint`，`/api/certs` 返回 `readable` 字段，不再把"文件存在"误报为"证书可用"
+- 3、新增证书热加载：系统证书续期或新增后 30 秒内自动生效，也可 `POST /api/certs/reload` 手动刷新，无需重启应用
+- 4、构建脚本修正：版本号自增、二进制权限统一为 0755
+
 ### 更新v1.0.11
 - 1、修复 SNI 多域名同端口复用校验问题，支持在 80/443 或任意端口配置多个不同域名的虚拟主机
 - 2、增强泛域名（如 *.example.com）路由匹配引擎与精确匹配优先级

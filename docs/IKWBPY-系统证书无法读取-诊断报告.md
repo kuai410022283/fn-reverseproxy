@@ -175,3 +175,33 @@ $ curl --unix-socket .../reverseproxy.sock http://localhost/api/certs
 1. 是否需要在 **1.0.12** 同时完成 P1（自检 + 热加载），还是一次只修权限、快速发版？
 2. Gitee 镜像是否同步到 GitHub 主线（两仓已分叉约 5 个月）？
 3. `os_min_version` 是否随能力提升？
+
+---
+
+## 8. 修复落地情况（v1.0.13）
+
+### 已实现
+
+| 项 | 位置 | 说明 |
+| --- | --- | --- |
+| 权限根因修复 | `config/privilege` | 增加 `join-groups: ["www-data"]`，保持 `run-as: package` 与 `CAP_NET_BIND_SERVICE` |
+| 证书可读性自检 | `serverSourceCode/proxy/proxy.go` | 权限不足时输出可操作提示（含 join-groups 指引），并记录失败明细 |
+| 状态透出 | `/api/certs/status` | 新增 `load_errors` / `permission_denied` / `hint` / `loaded_at` / `watch_interval_sec` |
+| 真实可读判断 | `/api/certs` | 新增 `readable` 与 `error` 字段，修复"文件存在 = 证书可用"的误报 |
+| 证书热加载 | `proxy.go` + `/api/certs/reload` | 每 30 秒检测证书文件变化自动重载；也可 POST 手动刷新 |
+| 构建脚本 | `build_fpk_to_this_dir.sh` / `build_sourceCode.sh` | 修正版本号自增（原为 +0）、二进制权限统一 0755 |
+
+### 验证记录
+
+| 场景 | 结果 |
+| --- | --- |
+| 单元测试（加载 / 缺失文件 / 变更检测 / 自动热加载 / 可读判断） | `go test ./...` 全部通过 |
+| 包用户未加入 www-data（旧状态） | `/api/certs/status` 报 `permission_denied: 6`，`/api/certs` 全部 `readable:false`，并提示加入 www-data 组 |
+| 包用户加入 www-data 后 | 6 条证书全部加载，`total_certs: 7`（含 SAN），日志出现 `Loaded cert for domain ...` |
+| 本机真实安装 v1.0.12 包并启动 | 证书加载成功，`permission_denied: 0`，进程以 `fn-reverseproxy` 用户运行 |
+| HTTPS 端到端 | 未在无规则环境复测（当前无代理规则）；建议安装后在真实域名上执行 `curl -vk https://<domain>` |
+
+### 已知限制
+
+- `join-groups` 已写入包内 `config/privilege`，由飞牛在安装/升级时应用到包用户；CLI 无法升级同版本应用，升级验证需通过应用中心手动安装完成。
+- 若后续飞牛把证书文件收紧为 `0600 root:root`，组方案将失效，需要按报告第 5 节 P1 的可配置证书源 / root 生命周期拷贝方案兜底。

@@ -44,7 +44,7 @@ for ARCH in "${ARCHS[@]}"; do
     mv "${NAME}_${ARCH}" "$DEST/${NAME}_${ARCH}"
     
     # 设置执行权限
-    chmod +x "$DEST/${NAME}_${ARCH}"
+    chmod 755 "$DEST/${NAME}_${ARCH}"
     
     echo "Build Success! Binary moved to: $DEST/${NAME}_${ARCH} with execute permissions"
 done

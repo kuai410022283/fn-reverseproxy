@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -43,8 +44,8 @@ type WildcardDomainRule struct {
 }
 
 var (
-	proxies     = make(map[string]*httputil.ReverseProxy)
-	proxiesMu   sync.RWMutex
+	proxies   = make(map[string]*httputil.ReverseProxy)
+	proxiesMu sync.RWMutex
 
 	domainExactMap     = make(map[string]*config.ProxyRule)
 	wildcardDomainList []WildcardDomainRule
@@ -66,6 +67,13 @@ var (
 	certCache    = make(map[string]tls.Certificate)
 	certCacheMu  sync.RWMutex
 
+	// 证书加载诊断状态：UI 与日志据此给出可操作提示
+	certIssues      []CertLoadIssue
+	certLoadedAt    time.Time
+	certWatchSig    string
+	certWatchPaths  []string
+	certWatcherOnce sync.Once
+
 	fnosCertPath = "/usr/trim/etc/network_cert_all.conf"
 
 	shutdownCtx    context.Context
@@ -77,8 +85,9 @@ var (
 
 func Init() {
 	loadProxies()
-	loadFnOSCerts()
 	shutdownCtx, shutdownCancel = context.WithCancel(context.Background())
+	loadFnOSCerts()
+	StartCertWatcher()
 }
 
 func Shutdown() {
@@ -142,32 +151,111 @@ func GetListenErrors() map[string]string {
 	return result
 }
 
+// CertLoadIssue 描述一次证书加载失败的原因，供日志与 UI 展示
+type CertLoadIssue struct {
+	Domain           string `json:"domain"`
+	CertPath         string `json:"certPath,omitempty"`
+	KeyPath          string `json:"keyPath,omitempty"`
+	Reason           string `json:"reason"`
+	Hint             string `json:"hint,omitempty"`
+	PermissionDenied bool   `json:"permissionDenied"`
+}
+
+const (
+	// certPermissionHint 在证书私钥因权限不足无法读取时给出的可操作提示
+	certPermissionHint = "应用运行用户无权读取飞牛证书私钥。请在 config/privilege 中通过 join-groups 加入 www-data 组（1.0.12+ 已内置），升级安装后生效。"
+)
+
+// certReloadInterval 证书文件变更检测周期（测试中可调小）
+var certReloadInterval = 30 * time.Second
+
 func loadFnOSCerts() {
 	certCacheMu.Lock()
 	defer certCacheMu.Unlock()
+	loadFnOSCertsLocked()
+}
+
+func loadFnOSCertsLocked() {
 	certCache = make(map[string]tls.Certificate)
+	certIssues = []CertLoadIssue{}
+	certLoadedAt = time.Now()
+	certWatchPaths = nil
+
+	confInfo, statErr := os.Stat(fnosCertPath)
+	if statErr != nil {
+		issue := CertLoadIssue{Reason: fmt.Sprintf("无法访问证书配置 %s: %v", fnosCertPath, statErr)}
+		if errors.Is(statErr, fs.ErrPermission) {
+			issue.PermissionDenied = true
+			issue.Hint = certPermissionHint
+		}
+		certIssues = append(certIssues, issue)
+		certWatchSig = ""
+		fmt.Printf("WARNING: %s\n", issue.Reason)
+		return
+	}
 
 	data, err := os.ReadFile(fnosCertPath)
 	if err != nil {
+		issue := CertLoadIssue{Reason: fmt.Sprintf("读取证书配置失败: %v", err)}
+		if errors.Is(err, fs.ErrPermission) {
+			issue.PermissionDenied = true
+			issue.Hint = certPermissionHint
+		}
+		certIssues = append(certIssues, issue)
+		certWatchPaths = []string{fnosCertPath}
+		certWatchSig = certSignature(certWatchPaths)
+		fmt.Printf("WARNING: %s\n", issue.Reason)
 		return
 	}
+
 	var certs []fnosCert
 	if err := json.Unmarshal(data, &certs); err != nil {
+		certIssues = append(certIssues, CertLoadIssue{
+			Reason: fmt.Sprintf("解析证书配置失败（格式与预期不符）: %v", err),
+		})
+		certWatchPaths = []string{fnosCertPath}
+		certWatchSig = certSignature(certWatchPaths)
+		fmt.Printf("WARNING: %s\n", certIssues[0].Reason)
 		return
 	}
+
+	certWatchPaths = append(certWatchPaths, fnosCertPath)
+	permissionHinted := false
+
 	for _, c := range certs {
 		certPath := c.Certificate
 		if c.Fullchain != "" {
 			certPath = c.Fullchain
 		}
 		keyPath := c.PrivateKey
+		certWatchPaths = append(certWatchPaths, certPath, keyPath)
+
 		if certPath == "" || keyPath == "" || !fileExists(certPath) || !fileExists(keyPath) {
-			fmt.Printf("WARNING: Cert loading skipped for domain '%s': cert=%s key=%s exists=%v\n",
-				c.Domain, certPath, keyPath, fileExists(certPath) && fileExists(keyPath))
+			certIssues = append(certIssues, CertLoadIssue{
+				Domain:   c.Domain,
+				CertPath: certPath,
+				KeyPath:  keyPath,
+				Reason: fmt.Sprintf("证书文件不存在: cert=%s key=%s exists=%v",
+					certPath, keyPath, certPath != "" && keyPath != "" &&
+						fileExists(certPath) && fileExists(keyPath)),
+			})
+			fmt.Printf("WARNING: Cert loading skipped for domain '%s': cert=%s key=%s exists=false\n",
+				c.Domain, certPath, keyPath)
 			continue
 		}
+
 		cert, err := tls.LoadX509KeyPair(certPath, keyPath)
 		if err != nil {
+			issue := CertLoadIssue{Domain: c.Domain, CertPath: certPath, KeyPath: keyPath, Reason: err.Error()}
+			if errors.Is(err, fs.ErrPermission) {
+				issue.PermissionDenied = true
+				issue.Hint = certPermissionHint
+				if !permissionHinted {
+					permissionHinted = true
+					fmt.Printf("WARNING: 证书私钥读取被拒绝（权限不足），HTTPS 规则将无法完成 TLS 握手。%s\n", certPermissionHint)
+				}
+			}
+			certIssues = append(certIssues, issue)
 			fmt.Printf("WARNING: Failed to load cert for domain '%s': %v\n", c.Domain, err)
 			continue
 		}
@@ -177,6 +265,103 @@ func loadFnOSCerts() {
 		}
 		fmt.Printf("Loaded cert for domain '%s' with SAN: %v\n", c.Domain, c.SAN)
 	}
+
+	if confInfo.Size() > 0 {
+		certWatchSig = certSignature(certWatchPaths)
+	}
+
+	if len(certs) == 0 {
+		certIssues = append(certIssues, CertLoadIssue{
+			Reason: "飞牛证书配置为空：请先在 系统设置 → 证书管理 中添加证书",
+		})
+	}
+	if len(certCache) == 0 && len(certs) > 0 {
+		fmt.Printf("WARNING: 未能加载任何证书（配置 %d 条，失败 %d 条），HTTPS 规则将无法完成 TLS 握手\n",
+			len(certs), len(certIssues))
+	}
+}
+
+// ReloadCerts 立即重新加载飞牛系统证书（供 API 与文件变更监听调用）
+func ReloadCerts() {
+	loadFnOSCerts()
+	certCacheMu.RLock()
+	total := len(certCache)
+	failed := len(certIssues)
+	certCacheMu.RUnlock()
+	fmt.Printf("Certificate reload finished: %d cached, %d issue(s)\n", total, failed)
+}
+
+// StartCertWatcher 周期性检测证书文件变化，自动重载缓存，避免证书续期后必须重启应用
+func StartCertWatcher() {
+	startCertWatcherWithCtx(shutdownCtx)
+}
+
+func startCertWatcherWithCtx(ctx context.Context) {
+	if ctx == nil {
+		return
+	}
+	certWatcherOnce.Do(func() {
+		go func() {
+			ticker := time.NewTicker(certReloadInterval)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-ticker.C:
+					if certFilesChanged() {
+						fmt.Println("Detected certificate change on disk, reloading...")
+						ReloadCerts()
+					}
+				}
+			}
+		}()
+	})
+}
+
+func certFilesChanged() bool {
+	certCacheMu.RLock()
+	sig := certWatchSig
+	paths := append([]string(nil), certWatchPaths...)
+	certCacheMu.RUnlock()
+	if sig == "" || len(paths) == 0 {
+		return false
+	}
+	return certSignature(paths) != sig
+}
+
+// certSignature 生成证书相关文件的指纹（路径 + mtime + size），用于变更检测
+func certSignature(paths []string) string {
+	var b strings.Builder
+	for _, p := range paths {
+		if p == "" {
+			continue
+		}
+		fi, err := os.Stat(p)
+		if err != nil {
+			fmt.Fprintf(&b, "%s|missing;", p)
+			continue
+		}
+		fmt.Fprintf(&b, "%s|%d|%d;", p, fi.ModTime().UnixNano(), fi.Size())
+	}
+	return b.String()
+}
+
+// canReadFile 真正尝试读取，用于判断证书是否对当前运行用户可读
+func canReadFile(path string) bool {
+	if path == "" {
+		return false
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	var buf [1]byte
+	if _, err := f.Read(buf[:]); err != nil && err != io.EOF {
+		return false
+	}
+	return true
 }
 
 func fileExists(path string) bool {
@@ -1123,6 +1308,13 @@ func GetCertStatus() map[string]interface{} {
 	certCacheMu.RLock()
 	defer certCacheMu.RUnlock()
 
+	permissionDenied := 0
+	for _, issue := range certIssues {
+		if issue.PermissionDenied {
+			permissionDenied++
+		}
+	}
+
 	result := make(map[string]interface{})
 	result["total_certs"] = len(certCache)
 	result["domains"] = make([]string, 0, len(certCache))
@@ -1132,6 +1324,13 @@ func GetCertStatus() map[string]interface{} {
 	result["fnos_cert_file"] = fnosCertPath
 	result["fnos_cert_exists"] = fileExists(fnosCertPath)
 	result["manual_cert"] = false
+	result["loaded_at"] = certLoadedAt.Format(time.RFC3339)
+	result["load_errors"] = certIssues
+	result["permission_denied"] = permissionDenied
+	result["watch_interval_sec"] = int(certReloadInterval.Seconds())
+	if permissionDenied > 0 {
+		result["hint"] = certPermissionHint
+	}
 	return result
 }
 
@@ -1206,6 +1405,9 @@ type CertDetail struct {
 	SAN         []string `json:"san"`
 	Certificate string   `json:"certificate"`
 	Exists      bool     `json:"exists"`
+	// Readable 表示当前运行用户能否真正读取证书链与私钥（Exists 仅代表文件存在）
+	Readable bool   `json:"readable"`
+	Error    string `json:"error,omitempty"`
 }
 
 func GetCertsList() []CertDetail {
@@ -1223,12 +1425,24 @@ func GetCertsList() []CertDetail {
 		if c.Fullchain != "" {
 			certPath = c.Fullchain
 		}
-		res = append(res, CertDetail{
+		exists := fileExists(certPath) && fileExists(c.PrivateKey)
+		detail := CertDetail{
 			Domain:      c.Domain,
 			SAN:         c.SAN,
 			Certificate: certPath,
-			Exists:      fileExists(certPath) && fileExists(c.PrivateKey),
-		})
+			Exists:      exists,
+		}
+		switch {
+		case !exists:
+			detail.Error = "证书或私钥文件不存在"
+		case !canReadFile(certPath):
+			detail.Error = "运行用户无权读取证书链，请检查 config/privilege 的 join-groups"
+		case !canReadFile(c.PrivateKey):
+			detail.Error = "运行用户无权读取私钥，请检查 config/privilege 的 join-groups"
+		default:
+			detail.Readable = true
+		}
+		res = append(res, detail)
 	}
 	return res
 }

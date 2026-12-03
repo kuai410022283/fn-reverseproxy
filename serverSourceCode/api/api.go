@@ -20,6 +20,8 @@ func SetupRoutes(r *gin.Engine) {
 	r.POST("/api/proxies/:id/reload", ReloadProxy)
 	r.GET("/api/proxies/status", GetProxyStatus)
 	r.GET("/api/certs", GetCerts)
+	r.GET("/api/certs/status", GetCertStatus)
+	r.POST("/api/certs/reload", ReloadCerts)
 	r.POST("/api/test-target", TestTarget)
 }
 
@@ -130,6 +132,17 @@ type TestTargetRequest struct {
 func GetCerts(c *gin.Context) {
 	certs := proxy.GetCertsList()
 	c.JSON(http.StatusOK, certs)
+}
+
+func GetCertStatus(c *gin.Context) {
+	c.JSON(http.StatusOK, proxy.GetCertStatus())
+}
+
+// ReloadCerts 手动刷新飞牛系统证书缓存（证书续期后可立即生效，无需重启应用）
+func ReloadCerts(c *gin.Context) {
+	proxy.ReloadCerts()
+	auditLog("RELOAD_CERTS", "fnos", "certificate cache reloaded")
+	c.JSON(http.StatusOK, proxy.GetCertStatus())
 }
 
 func TestTarget(c *gin.Context) {
