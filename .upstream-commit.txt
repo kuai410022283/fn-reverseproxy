@@ -1,0 +1,5 @@
+upstream_repo: https://github.com/Brian099/fn_fpk_packages
+upstream_branch: main
+upstream_commit: 1c6a306 (update 2026-09-22 15:46:57)
+subdir: fn-reverseproxy
+fetched_via: codeload tarball (git clone blocked by GnuTLS in this network)
