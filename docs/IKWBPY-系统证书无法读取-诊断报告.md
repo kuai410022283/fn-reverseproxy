@@ -205,3 +205,14 @@ $ curl --unix-socket .../reverseproxy.sock http://localhost/api/certs
 
 - `join-groups` 已写入包内 `config/privilege`，由飞牛在安装/升级时应用到包用户；CLI 无法升级同版本应用，升级验证需通过应用中心手动安装完成。
 - 若后续飞牛把证书文件收紧为 `0600 root:root`，组方案将失效，需要按报告第 5 节 P1 的可配置证书源 / root 生命周期拷贝方案兜底。
+
+### 真实安装验证（1.0.13）
+
+通过应用中心手动安装 1.0.13 包后（安装前已手动把包用户移出 www-data 组）：
+
+| 检查项 | 结果 |
+| --- | --- |
+| 应用版本 | `appcenter-cli list` 显示 1.0.13 |
+| 包用户组 | `id fn-reverseproxy` → `groups=901(AppUsers),712(www-data),974(fn-reverseproxy)`，即系统按包内 `config/privilege` 自动应用了 `join-groups` |
+| 证书加载 | `/api/certs/status` → `total_certs: 7`、`permission_denied: 0`；日志 6 条 `Loaded cert for domain ...` |
+| 结论 | 权限方案在真实升级链路上成立，不需要 root 运行，也不需要手工加组 |
