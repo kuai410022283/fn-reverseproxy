@@ -1,0 +1,134 @@
+name: build-fpk
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  FN_DEV_KEY: ${{ secrets.FN_DEV_KEY }}
+  FN_DEV_CRT: ${{ secrets.FN_DEV_CRT }}
+
+jobs:
+  build:
+    name: Test, build and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+          cache-dependency-path: serverSourceCode/go.sum
+
+      - name: Go vet and test
+        working-directory: serverSourceCode
+        run: |
+          go vet ./...
+          go test ./...
+
+      - name: Build binaries (x86_64 + aarch64)
+        run: bash serverSourceCode/build_sourceCode.sh
+
+      - name: Install fnpack
+        run: |
+          set -euo pipefail
+          if [ -x tools/fnpack-linux-amd64 ]; then
+            echo "using vendored fnpack"
+            install -m 0755 tools/fnpack-linux-amd64 /usr/local/bin/fnpack
+          else
+            url="https://static2.fnnas.com/fnpack/fnpack-1.3.4-linux-amd64"
+            for i in 1 2 3; do
+              if curl -fsSL --retry 2 --connect-timeout 15 -o /usr/local/bin/fnpack "$url"; then
+                break
+              fi
+              echo "download attempt $i failed, retrying..."
+              sleep 5
+            done
+            chmod +x /usr/local/bin/fnpack
+          fi
+          fnpack --help >/dev/null
+
+      - name: Import developer certificate
+        if: ${{ env.FN_DEV_KEY != '' && env.FN_DEV_CRT != '' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/fnpack"
+          printf '%s\n' "$FN_DEV_KEY" > /tmp/developer.key
+          printf '%s\n' "$FN_DEV_CRT" > /tmp/developer.crt
+          chmod 600 /tmp/developer.key
+          fnpack cert import -key /tmp/developer.key -crt /tmp/developer.crt
+          fnpack cert status
+
+      - name: Package signed fpk
+        if: ${{ env.FN_DEV_KEY != '' && env.FN_DEV_CRT != '' }}
+        run: fnpack build --directory .
+
+      - name: Package unsigned fpk
+        if: ${{ env.FN_DEV_KEY == '' || env.FN_DEV_CRT == '' }}
+        run: fnpack build --directory . --nosign
+
+      - name: Verify package
+        run: |
+          set -euo pipefail
+          version=$(grep -E '^version' manifest | awk -F= '{print $2}' | xargs)
+          echo "manifest version: $version"
+          test -f fn-reverseproxy.fpk
+          tar -tzf fn-reverseproxy.fpk > /tmp/fpk-files.txt
+          grep -q '^manifest$' /tmp/fpk-files.txt
+          grep -q '^config/privilege$' /tmp/fpk-files.txt
+          grep -q '^app.tgz$' /tmp/fpk-files.txt
+          tar -xzf fn-reverseproxy.fpk -O manifest | grep -q "version *= *$version"
+          tar -xzf fn-reverseproxy.fpk -O config/privilege | grep -q 'www-data'
+          tar -xzf fn-reverseproxy.fpk app.tgz
+          tar -tzf app.tgz | grep -q '^server/reverseproxy_x86_64$'
+          tar -tzf app.tgz | grep -q '^server/reverseproxy_aarch64$'
+          tar -tzf app.tgz | grep -q '^www/index.html$'
+          if tar -tzf fn-reverseproxy.fpk | grep -q '^META-INF/'; then
+            echo "package is signed"
+          else
+            echo "package is unsigned (debug build)"
+          fi
+          mv fn-reverseproxy.fpk "fn-reverseproxy_all_v${version}.fpk"
+          echo "FPK_NAME=fn-reverseproxy_all_v${version}.fpk" >> "$GITHUB_ENV"
+          ls -lh "fn-reverseproxy_all_v${version}.fpk"
+
+      - name: Upload fpk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fn-reverseproxy-fpk
+          path: ${{ env.FPK_NAME }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: fn-reverseproxy-binaries
+          path: |
+            app/server/reverseproxy_x86_64
+            app/server/reverseproxy_aarch64
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.FPK_NAME }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true

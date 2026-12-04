@@ -2,6 +2,8 @@
 
 轻量级反向代理管理工具，专为飞牛 fnOS 系统设计。采用 Unix Socket 通信，无需占用额外 TCP 端口即可安全访问管理界面。
 
+![build](https://github.com/kuai410022283/fn-reverseproxy/actions/workflows/build.yml/badge.svg)
+
 ![v1.0.6](Preview/home.png)
 
 ## 项目结构
@@ -125,6 +127,22 @@ cd D:\UGit\fn_fpk_packages
 
 # 输出: fn-reverseproxy.fpk
 ```
+
+## 自动构建
+
+推送到 `main`、提交 PR、打 `v*` 标签或手动触发时，GitHub Actions 会执行 `.github/workflows/build.yml`：
+
+1. `go vet` 与 `go test`（`serverSourceCode/`）；
+2. 交叉编译 `x86_64` 与 `aarch64` 两个架构的静态二进制；
+3. 用 `fnpack` 打包 fpk，并校验包内 `manifest`、`config/privilege`（需含 `www-data`）、`app.tgz`、两个架构二进制与 `www/index.html`；
+4. 上传 `fn-reverseproxy-fpk` 与 `fn-reverseproxy-binaries` 两个 artifact（保留 30 / 14 天）；
+5. 若为 `v*` 标签，自动创建 Release 并附加该 fpk。
+
+### 签名
+
+- 仓库已配置 `FN_DEV_KEY`、`FN_DEV_CRT` 两个 Secret 时，自动导入开发者证书并产出**签名包**；
+- 未配置时回退为 `fnpack build --nosign`，仅供本地调试，正式分发请配置 Secret 或本地签名；
+- 手动触发方式：仓库 Actions → `build-fpk` → Run workflow。
 
 ## 版本历史
 
