@@ -1,2 +1,5 @@
 app/server/reverseproxy
 app/server/go.sum
+
+# 构建产物
+*.fpk
