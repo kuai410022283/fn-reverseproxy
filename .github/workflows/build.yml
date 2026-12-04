@@ -88,21 +88,31 @@ jobs:
           version=$(grep -E '^version' manifest | awk -F= '{print $2}' | xargs)
           echo "manifest version: $version"
           test -f fn-reverseproxy.fpk
+
           tar -tzf fn-reverseproxy.fpk > /tmp/fpk-files.txt
-          grep -q '^manifest$' /tmp/fpk-files.txt
-          grep -q '^config/privilege$' /tmp/fpk-files.txt
-          grep -q '^app.tgz$' /tmp/fpk-files.txt
-          tar -xzf fn-reverseproxy.fpk -O manifest | grep -q "version *= *$version"
-          tar -xzf fn-reverseproxy.fpk -O config/privilege | grep -q 'www-data'
+          grep -qx 'manifest' /tmp/fpk-files.txt
+          grep -qx 'config/privilege' /tmp/fpk-files.txt
+          grep -qx 'app.tgz' /tmp/fpk-files.txt
+
+          manifest_text=$(tar -xzf fn-reverseproxy.fpk -O manifest)
+          grep -q "version *= *$version" <<< "$manifest_text"
+
+          privilege_text=$(tar -xzf fn-reverseproxy.fpk -O config/privilege)
+          grep -q 'www-data' <<< "$privilege_text"
+
           tar -xzf fn-reverseproxy.fpk app.tgz
-          tar -tzf app.tgz | grep -q '^server/reverseproxy_x86_64$'
-          tar -tzf app.tgz | grep -q '^server/reverseproxy_aarch64$'
-          tar -tzf app.tgz | grep -q '^www/index.html$'
+          tar -tzf app.tgz > /tmp/app-files.txt
+          grep -qx 'server/reverseproxy_x86_64' /tmp/app-files.txt
+          grep -qx 'server/reverseproxy_aarch64' /tmp/app-files.txt
+          grep -qx 'www/index.html' /tmp/app-files.txt
+
           if tar -tzf fn-reverseproxy.fpk | grep -q '^META-INF/'; then
             echo "package is signed"
           else
             echo "package is unsigned (debug build)"
           fi
+
+          rm -f app.tgz
           mv fn-reverseproxy.fpk "fn-reverseproxy_all_v${version}.fpk"
           echo "FPK_NAME=fn-reverseproxy_all_v${version}.fpk" >> "$GITHUB_ENV"
           ls -lh "fn-reverseproxy_all_v${version}.fpk"
